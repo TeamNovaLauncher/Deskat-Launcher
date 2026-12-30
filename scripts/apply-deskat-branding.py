@@ -47,7 +47,8 @@ for source_file in (root / "FCL" / "src" / "main").rglob("*"):
         continue
     text = source_file.read_text(encoding="utf-8")
     updated = text.replace("@mipmap/ic_launcher_foreground", "@drawable/deskat_launcher_icon")
-    updated = text.replace("@mipmap/ic_launcher", "@drawable/deskat_launcher_icon")
+    updated = updated.replace("@mipmap/ic_launcher_round", "@drawable/deskat_launcher_icon")
+    updated = updated.replace("@mipmap/ic_launcher", "@drawable/deskat_launcher_icon")
     updated = updated.replace("R.mipmap.ic_launcher_foreground", "R.drawable.deskat_launcher_icon")
     updated = updated.replace("R.mipmap.ic_launcher_round", "R.drawable.deskat_launcher_icon")
     updated = updated.replace("R.mipmap.ic_launcher", "R.drawable.deskat_launcher_icon")
