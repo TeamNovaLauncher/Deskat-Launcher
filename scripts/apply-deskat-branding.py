@@ -37,6 +37,20 @@ manifest = re.sub(r'android:icon="@[^"]+"', 'android:icon="@drawable/deskat_laun
 manifest = re.sub(r'android:roundIcon="@[^"]+"', 'android:roundIcon="@drawable/deskat_launcher_icon"', manifest, count=1)
 manifest_file.write_text(manifest, encoding="utf-8")
 
+# Replace legacy launcher artwork in splash screens, notifications and other
+# app-owned resource references, not just the launcher manifest attributes.
+for source_file in (root / "FCL" / "src" / "main").rglob("*"):
+    if source_file.suffix not in {".xml", ".kt", ".java"} or not source_file.is_file():
+        continue
+    text = source_file.read_text(encoding="utf-8")
+    updated = text.replace("@mipmap/ic_launcher_foreground", "@drawable/deskat_launcher_icon")
+    updated = text.replace("@mipmap/ic_launcher", "@drawable/deskat_launcher_icon")
+    updated = updated.replace("R.mipmap.ic_launcher_foreground", "R.drawable.deskat_launcher_icon")
+    updated = updated.replace("R.mipmap.ic_launcher_round", "R.drawable.deskat_launcher_icon")
+    updated = updated.replace("R.mipmap.ic_launcher", "R.drawable.deskat_launcher_icon")
+    if updated != text:
+        source_file.write_text(updated, encoding="utf-8")
+
 if not gradle_file.is_file() or not strings_dir.is_dir():
     raise SystemExit(f"{root} does not look like the Android launcher source tree")
 
