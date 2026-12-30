@@ -1,0 +1,60 @@
+name: Android development build
+
+on:
+  push:
+    branches: ["main", "integration/**"]
+    paths:
+      - ".gitmodules"
+      - "vendor/FCL"
+      - "scripts/**"
+      - ".github/workflows/android.yml"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-arm64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository and pinned source dependency
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android native toolchain
+        run: sdkmanager "ndk;27.0.12077973" "cmake;3.22.1"
+
+      - name: Apply Deskat application identity
+        run: python3 scripts/apply-deskat-branding.py vendor/FCL
+
+      - name: Build ARM64 development APK
+        working-directory: vendor/FCL
+        run: |
+          chmod +x gradlew
+          ./gradlew :FCL:assemblefordebug -Darch=arm64 --no-daemon --stacktrace
+
+      - name: Upload development APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: deskat-android-arm64-${{ github.sha }}
+          path: vendor/FCL/FCL/build/outputs/apk/fordebug/*.apk
+          if-no-files-found: error
+          retention-days: 14

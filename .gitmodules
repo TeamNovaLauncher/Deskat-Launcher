@@ -1,0 +1,3 @@
+[submodule "vendor/FCL"]
+	path = vendor/FCL
+	url = https://github.com/FCL-Team/FoldCraftLauncher.git
