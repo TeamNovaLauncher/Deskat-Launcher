@@ -42,7 +42,7 @@ data class ModScanResult(
 )
 
 class ModScanner {
-    private val builtInIds = setOf("minecraft", "java", "fabricloader", "quilt_loader")
+    private val builtInIds = setOf("minecraft", "java", "fabricloader", "quilt_loader", "forge", "neoforge")
 
     fun scan(modsDirectory: Path, expectedLoader: ModLoader? = null): ModScanResult {
         if (!Files.isDirectory(modsDirectory)) return ModScanResult(emptyList(), emptyList())
