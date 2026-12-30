@@ -27,6 +27,9 @@ from shutil import copyfile
 drawable_dir = strings_dir / "drawable"
 drawable_dir.mkdir(parents=True, exist_ok=True)
 copyfile(icon_source, drawable_dir / "deskat_launcher_icon.png")
+# The upstream adaptive icon XML also references this foreground resource.
+# Keep it present so Android resource linking succeeds after branding.
+copyfile(icon_source, drawable_dir / "deskat_launcher_icon_foreground.png")
 app_icon = strings_dir / "drawable" / "img_app.png"
 copyfile(icon_source, app_icon)
 
