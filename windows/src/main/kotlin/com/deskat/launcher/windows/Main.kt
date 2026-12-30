@@ -8,6 +8,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.exitApplication
 import com.deskat.launcher.core.boost.*
 import com.deskat.launcher.core.cases.RewardTrack
 import com.deskat.launcher.core.diagnostics.FixItEngine
