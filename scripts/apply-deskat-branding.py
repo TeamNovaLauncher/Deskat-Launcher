@@ -12,8 +12,30 @@ if len(sys.argv) != 2:
     raise SystemExit("Usage: apply-deskat-branding.py <android-source-root>")
 
 root = Path(sys.argv[1]).resolve()
+repo_root = Path(__file__).resolve().parents[1]
 gradle_file = root / "FCL" / "build.gradle.kts"
 strings_dir = root / "FCL" / "src" / "main" / "res"
+manifest_file = root / "FCL" / "src" / "main" / "AndroidManifest.xml"
+icon_source = repo_root / "branding" / "deskat-icon.png"
+
+if not icon_source.is_file():
+    raise SystemExit(f"Missing supplied Deskat icon: {icon_source}")
+
+# Use the same supplied artwork for the Android launcher icon and the in-app
+# launcher identity image. Keep the upstream adaptive-icon resources untouched.
+from shutil import copyfile
+drawable_dir = strings_dir / "drawable"
+drawable_dir.mkdir(parents=True, exist_ok=True)
+copyfile(icon_source, drawable_dir / "deskat_launcher_icon.png")
+app_icon = strings_dir / "drawable" / "img_app.png"
+copyfile(icon_source, app_icon)
+
+if not manifest_file.is_file():
+    raise SystemExit("AndroidManifest.xml is missing; refusing to build with an unknown app icon")
+manifest = manifest_file.read_text(encoding="utf-8")
+manifest = re.sub(r'android:icon="@[^"]+"', 'android:icon="@drawable/deskat_launcher_icon"', manifest, count=1)
+manifest = re.sub(r'android:roundIcon="@[^"]+"', 'android:roundIcon="@drawable/deskat_launcher_icon"', manifest, count=1)
+manifest_file.write_text(manifest, encoding="utf-8")
 
 if not gradle_file.is_file() or not strings_dir.is_dir():
     raise SystemExit(f"{root} does not look like the Android launcher source tree")
