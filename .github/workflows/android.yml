@@ -52,14 +52,19 @@ jobs:
           java-version: "17"
           cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: "15859902"
-          packages: "platform-tools;platforms;android-35;build-tools;35.0.0"
-
-      - name: Install Android native toolchain
-        run: sdkmanager "ndk;27.0.12077973" "cmake;3.22.1"
+      - name: Install Android SDK and native toolchain
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;27.0.12077973" \
+            "cmake;3.22.1"
 
       - name: Apply Deskat application identity
         run: python3 scripts/apply-deskat-branding.py vendor/FCL
